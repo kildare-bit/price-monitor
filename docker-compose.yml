@@ -1,0 +1,34 @@
+version: '3.8'
+
+services:
+  # === BANCO DE DADOS ===
+  postgres:
+    image: postgres:16-alpine
+    container_name: pricedb
+    environment:
+      POSTGRES_DB: pricedb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # === APLICAÇÃO ===
+  app:
+    build: .
+    container_name: price-monitor
+    depends_on:
+      - postgres
+    environment:
+      SPRING_PROFILES_ACTIVE: postgres
+      DB_HOST: postgres
+      DB_PORT: 5432
+      DB_NAME: pricedb
+      DB_USER: postgres
+      DB_PASS: postgres
+    ports:
+      - "8080:8080"
+
+volumes:
+  pgdata:

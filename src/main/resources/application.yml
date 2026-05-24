@@ -1,0 +1,61 @@
+spring:
+  application:
+    name: price-monitor
+
+  # === BANCO DE DADOS ===
+  # Perfil padrão: H2 em memória (ideal pra desenvolvimento)
+  # Para usar PostgreSQL, rode com: --spring.profiles.active=postgres
+  datasource:
+    url: jdbc:h2:file:./data/pricedb
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+
+  # Console H2 (acesse em http://localhost:8080/h2-console)
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+# === SCRAPER ===
+scraper:
+  # Cron: a cada 6 horas (segundo minuto hora dia mês dia-semana)
+  cron: "0 0 */6 * * *"
+
+# === SERVIDOR ===
+server:
+  port: 8080
+
+# === LOGGING ===
+logging:
+  level:
+    com.kildare.pricemonitor: INFO
+    org.hibernate.SQL: WARN
+
+---
+# === PERFIL POSTGRES (para produção) ===
+spring:
+  config:
+    activate:
+      on-profile: postgres
+
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:pricedb}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASS:postgres}
+    driver-class-name: org.postgresql.Driver
+
+  h2:
+    console:
+      enabled: false
+
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
